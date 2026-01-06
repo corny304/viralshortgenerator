@@ -1,0 +1,19 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "build": {
+    "builder": "NIXPACKS",
+    "buildCommand": "(rm -rf node_modules || true) && (rm -rf .npm || true) && npm install --force --legacy-peer-deps && npm run build:client && npx esbuild server/index.ts --bundle --platform=node --target=node20 --outfile=dist/server/index.js --external:mysql2 --external:@google/generative-ai --external:stripe --external:@sendgrid/mail --external:bcryptjs --external:jsonwebtoken --external:nanoid --external:drizzle-orm --external:zod --format=esm --packages=external",
+    "nixpacksConfigPath": "nixpacks.toml"
+  },
+  "deploy": {
+    "runtime": "V2",
+    "numReplicas": 1,
+    "startCommand": "node dist/server/index.js",
+    "healthcheckPath": "/api/health",
+    "sleepApplication": false,
+    "useLegacyStacker": false,
+    "restartPolicyType": "ON_FAILURE",
+    "healthcheckTimeout": 100,
+    "restartPolicyMaxRetries": 10
+  }
+}

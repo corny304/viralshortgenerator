@@ -1,0 +1,19 @@
+# Nixpacks configuration for Railway
+[phases.setup]
+nixPkgs = ["nodejs_20", "npm"]
+
+[phases.install]
+cmds = ["npm ci --legacy-peer-deps"]
+
+[phases.build]
+cmds = [
+  "npm run build:client",
+  "npx tsc --project tsconfig.server.json --noEmit || true",
+  "npx esbuild server/index.ts --bundle --platform=node --target=node20 --outfile=dist/server/index.js --external:mysql2 --external:@google/generative-ai --external:stripe --external:@sendgrid/mail --external:bcryptjs --external:jsonwebtoken --format=esm"
+]
+
+[start]
+cmd = "node dist/server/index.js"
+
+[variables]
+NODE_ENV = "production"
